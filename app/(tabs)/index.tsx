@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   FlatList,
   StyleSheet,
+  SafeAreaView,
   ScrollView,
 } from "react-native";
 
@@ -18,10 +19,13 @@ export default function TodoApp() {
   const [editingId, setEditingId] = useState(null);
 
   const addOrUpdateTask = () => {
-    if (title.trim() === "") return;
+    if (title.trim() === "") {
+      alert("Enter task title");
+      return;
+    }
 
     if (editingId !== null) {
-      const updatedTasks = tasks.map((task) =>
+      const updated = tasks.map((task) =>
         task.id === editingId
           ? {
               ...task,
@@ -33,7 +37,7 @@ export default function TodoApp() {
           : task
       );
 
-      setTasks(updatedTasks);
+      setTasks(updated);
       setEditingId(null);
     } else {
       const newTask = {
@@ -55,7 +59,7 @@ export default function TodoApp() {
   };
 
   const deleteTask = (id) => {
-    setTasks(tasks.filter((task) => task.id !== id));
+    setTasks(tasks.filter((item) => item.id !== id));
   };
 
   const editTask = (task) => {
@@ -67,35 +71,35 @@ export default function TodoApp() {
   };
 
   const toggleComplete = (id) => {
-    const updatedTasks = tasks.map((task) =>
+    const updated = tasks.map((task) =>
       task.id === id
         ? { ...task, completed: !task.completed }
         : task
     );
 
-    setTasks(updatedTasks);
+    setTasks(updated);
   };
 
-  const priorityColor = (priority) => {
+  const getPriorityColor = (priority) => {
     if (priority === "High") return "#ff4d4d";
-    if (priority === "Medium") return "#ffb84d";
-    return "#4CAF50";
+    if (priority === "Medium") return "#ffaa00";
+    return "#28c76f";
   };
 
   return (
-    <ScrollView style={styles.container}>
-      <View style={styles.card}>
+    <SafeAreaView style={styles.container}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        
+        {/* Header */}
+        <View style={styles.header}>
+          <Text style={styles.heading}>Todo App</Text>
+          <Text style={styles.subHeading}>
+            Manage your everyday tasks
+          </Text>
+        </View>
 
-        <Text style={styles.heading}>
-          Manage Your Everyday Task List
-        </Text>
-
-        <Text style={styles.subHeading}>
-          Organize your daily work and stay productive.
-        </Text>
-
+        {/* Form */}
         <View style={styles.form}>
-
           <TextInput
             placeholder="Task Title"
             value={title}
@@ -104,7 +108,7 @@ export default function TodoApp() {
           />
 
           <TextInput
-            placeholder="Task Description"
+            placeholder="Description"
             value={description}
             onChangeText={setDescription}
             style={[styles.input, { height: 90 }]}
@@ -130,32 +134,35 @@ export default function TodoApp() {
             onPress={addOrUpdateTask}
           >
             <Text style={styles.buttonText}>
-              {editingId !== null ? "Update Task" : "Add Task"}
+              {editingId ? "Update Task" : "Add Task"}
             </Text>
           </TouchableOpacity>
         </View>
 
+        {/* Task List */}
         <FlatList
           data={tasks}
-          scrollEnabled={false}
           keyExtractor={(item) => item.id}
+          scrollEnabled={false}
           renderItem={({ item }) => (
             <View style={styles.taskCard}>
-
-              <View style={styles.taskTop}>
-
+              
+              <View style={styles.row}>
                 <View style={{ flex: 1 }}>
                   <Text
                     style={[
                       styles.taskTitle,
-                      item.completed && styles.completedText,
+                      item.completed && {
+                        textDecorationLine: "line-through",
+                        color: "#999",
+                      },
                     ]}
                   >
                     {item.title}
                   </Text>
 
-                  <Text style={styles.taskDescription}>
-                    {item.description || "No Description"}
+                  <Text style={styles.taskDesc}>
+                    {item.description || "No description"}
                   </Text>
                 </View>
 
@@ -163,7 +170,7 @@ export default function TodoApp() {
                   style={[
                     styles.priorityBadge,
                     {
-                      backgroundColor: priorityColor(item.priority),
+                      backgroundColor: getPriorityColor(item.priority),
                     },
                   ]}
                 >
@@ -171,7 +178,6 @@ export default function TodoApp() {
                     {item.priority}
                   </Text>
                 </View>
-
               </View>
 
               <Text style={styles.dateText}>
@@ -179,19 +185,18 @@ export default function TodoApp() {
               </Text>
 
               <View style={styles.buttonRow}>
-
                 <TouchableOpacity
                   style={[
                     styles.actionButton,
                     {
                       backgroundColor: item.completed
-                        ? "#ffb84d"
-                        : "#4CAF50",
+                        ? "#ffaa00"
+                        : "#28c76f",
                     },
                   ]}
                   onPress={() => toggleComplete(item.id)}
                 >
-                  <Text style={styles.buttonText}>
+                  <Text style={styles.actionText}>
                     {item.completed ? "Active" : "Complete"}
                   </Text>
                 </TouchableOpacity>
@@ -199,97 +204,91 @@ export default function TodoApp() {
                 <TouchableOpacity
                   style={[
                     styles.actionButton,
-                    { backgroundColor: "#4d79ff" },
+                    { backgroundColor: "#3b82f6" },
                   ]}
                   onPress={() => editTask(item)}
                 >
-                  <Text style={styles.buttonText}>
-                    Edit
-                  </Text>
+                  <Text style={styles.actionText}>Edit</Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
                   style={[
                     styles.actionButton,
-                    { backgroundColor: "#ff4d4d" },
+                    { backgroundColor: "#ef4444" },
                   ]}
                   onPress={() => deleteTask(item.id)}
                 >
-                  <Text style={styles.buttonText}>
-                    Delete
-                  </Text>
+                  <Text style={styles.actionText}>Delete</Text>
                 </TouchableOpacity>
-
               </View>
-
             </View>
           )}
         />
-
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#7B61FF",
+    backgroundColor: "#6d5dfc",
   },
 
-  card: {
-    backgroundColor: "#fff",
-    margin: 20,
-    borderRadius: 30,
-    padding: 20,
+  header: {
+    padding: 25,
+    alignItems: "center",
   },
 
   heading: {
-    fontSize: 30,
+    fontSize: 34,
     fontWeight: "bold",
-    color: "#333",
-    textAlign: "center",
+    color: "#fff",
   },
 
   subHeading: {
-    textAlign: "center",
-    color: "#777",
-    marginTop: 10,
-    marginBottom: 25,
+    color: "#ddd",
+    marginTop: 8,
+    fontSize: 16,
   },
 
   form: {
-    marginBottom: 20,
+    backgroundColor: "#fff",
+    margin: 15,
+    borderRadius: 25,
+    padding: 20,
   },
 
   input: {
-    backgroundColor: "#f2f2f2",
+    backgroundColor: "#f3f4f6",
     borderRadius: 15,
     padding: 15,
-    marginBottom: 12,
+    marginBottom: 15,
+    fontSize: 16,
   },
 
   addButton: {
-    backgroundColor: "#ff5f6d",
-    padding: 15,
-    borderRadius: 15,
+    backgroundColor: "#ff6b6b",
+    padding: 16,
+    borderRadius: 18,
     alignItems: "center",
   },
 
   buttonText: {
     color: "#fff",
+    fontSize: 18,
     fontWeight: "bold",
   },
 
   taskCard: {
     backgroundColor: "#fff",
-    borderRadius: 20,
-    padding: 15,
+    marginHorizontal: 15,
     marginBottom: 15,
-    elevation: 4,
+    borderRadius: 25,
+    padding: 18,
   },
 
-  taskTop: {
+  row: {
     flexDirection: "row",
     justifyContent: "space-between",
   },
@@ -297,21 +296,16 @@ const styles = StyleSheet.create({
   taskTitle: {
     fontSize: 20,
     fontWeight: "bold",
-    color: "#333",
+    color: "#111",
   },
 
-  completedText: {
-    textDecorationLine: "line-through",
-    color: "#999",
-  },
-
-  taskDescription: {
-    marginTop: 5,
+  taskDesc: {
     color: "#666",
+    marginTop: 6,
   },
 
   priorityBadge: {
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 6,
     borderRadius: 20,
     alignSelf: "flex-start",
@@ -323,19 +317,26 @@ const styles = StyleSheet.create({
   },
 
   dateText: {
-    marginTop: 10,
+    marginTop: 12,
     color: "#555",
   },
 
   buttonRow: {
     flexDirection: "row",
-    marginTop: 15,
+    marginTop: 18,
     justifyContent: "space-between",
   },
 
   actionButton: {
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    borderRadius: 12,
+    flex: 1,
+    marginHorizontal: 4,
+    padding: 12,
+    borderRadius: 14,
+    alignItems: "center",
+  },
+
+  actionText: {
+    color: "#fff",
+    fontWeight: "bold",
   },
 });
